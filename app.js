@@ -68,6 +68,7 @@
     audio: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
     zip: P.file + '<path d="M10 7h1M10 10h1M10 13h1M10 16.5h1"/>',
     code: P.file + '<path d="M9.5 12.5l-2 2 2 2M14.5 12.5l2 2-2 2"/>',
+    net: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/>',
     other: P.file
   };
   const KINDS = {
@@ -81,6 +82,7 @@
     audio:  { label: "Audio", color: "#26c6b5" },
     zip:    { label: "Archive", color: "#9aa5b4" },
     code:   { label: "Code / texte", color: "#4fc3f7" },
+    net:    { label: "Packet Tracer", color: "#4dd0a8" },
     other:  { label: "Fichier", color: "#8b94a3" }
   };
 
@@ -95,8 +97,9 @@
     if (m.startsWith("image/") || m === "application/vnd.google-apps.drawing") return "image";
     if (m.startsWith("video/")) return "video";
     if (m.startsWith("audio/")) return "audio";
+    if (["pkt", "pka", "pkz", "gns3", "gns3project", "unl"].includes(ext)) return "net";
     if (/zip|rar|7z|tar|gzip|bzip|x-compressed/.test(m) || ["zip", "rar", "7z", "tar", "gz", "tgz", "bz2"].includes(ext)) return "zip";
-    if (m.startsWith("text/") || /json|xml|javascript|x-sh|x-python|x-yaml/.test(m) || ["py", "c", "h", "cpp", "js", "sh", "txt", "md", "json", "yml", "yaml", "conf", "cfg", "ini", "log", "html", "css", "java", "pkt"].includes(ext)) return "code";
+    if (m.startsWith("text/") || /json|xml|javascript|x-sh|x-python|x-yaml/.test(m) || ["py", "c", "h", "cpp", "js", "sh", "txt", "md", "json", "yml", "yaml", "conf", "cfg", "ini", "log", "html", "css", "java", "sci", "sce", "m", "vhd", "vhdl", "sql"].includes(ext)) return "code";
     return "other";
   }
   function iconHTML(kind) {
@@ -210,9 +213,9 @@
 
     const blob = fold([err.message, ...(err.reasons || [])].join(" "));
     const details = `HTTP ${err.status} · ${err.message}`;
-    if (/referer|referrer/.test(blob)) return {
+    if (/referer|referrer|permission denied on the service|access_denied/.test(blob)) return {
       title: "Ce site n'est pas autorisé à utiliser la clé API",
-      text: `La clé API est restreinte à d'autres adresses. Dans Google Cloud Console, ajoute <code>${esc(origin)}/*</code> aux référents HTTP autorisés de la clé.`, details
+      text: `La clé API est restreinte à d'autres adresses. Dans Google Cloud Console, ajoute <code>${esc(origin)}/*</code> aux référents HTTP autorisés de la clé (et vérifie que « Google Drive API » fait partie des API autorisées).`, details
     };
     if (/api key not valid|api_key_invalid|keyinvalid|key expired|api key expired/.test(blob)) return {
       title: "Clé API invalide",
@@ -538,6 +541,9 @@
     f.title = old.title;
     f.allow = "autoplay; fullscreen";
     f.allowFullscreen = true;
+    // Pas de « allow-popups » ni « allow-top-navigation » : le bouton « ouvrir dans
+    // Drive » de l'aperçu est neutralisé, on ne quitte jamais le site.
+    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-downloads");
     f.style.opacity = "0";
     el.vLoading.hidden = !src;
     if (src) {

@@ -11,7 +11,7 @@
  *             disposant du lien » (lecteur).
  */
 window.RT_CONFIG = {
-  apiKey: "",
+  apiKey: "AIzaSyCQ7wWywa_Q_244riTPJFRVPx_vewUSGGk",
 
   semesters: [
     { id: "s1", label: "S1", title: "Semestre 1", year: "RT1", folderId: "1kK44PARuNnRGUVYf7ggNjF8dcQViovqI" },
